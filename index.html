@@ -193,7 +193,7 @@ table.rank tr.row:hover td{background:#f6f5f0}
 <script>
 (() => {
 'use strict';
-const SALT = '79q8wR2I2E0zTwplmvFiwQ==', ITER = 400000, MANIFEST = 'data/manifest.bin?v=94480c1861';
+const SALT = '79q8wR2I2E0zTwplmvFiwQ==', ITER = 400000, MANIFEST = 'data/manifest.bin?v=83b6be4f8c';
 const API = 'https://api.github.com';
 const LS = {key: 'wpb.key', vid: 'wpb.vid', nick: 'wpb.nick', view: 'wpb.view'};
 const LABEL = {good: '好', mid: '中', bad: '差'};
@@ -365,7 +365,7 @@ function buildStyle(s) {
   const chips = el('span', {class: 'chips'});
   for (const c of (s.palette || []).slice(0, 7)) { const i = el('i', {title: c}); i.style.background = c; chips.append(i); }
   const box = el('section', {class: 'style', id: 'st-' + s.id},
-    el('div', {class: 'shead'}, el('h3', {text: `${s.short} · 风格 ${s.n}：${s.name_zh}`}), el('span', {class: 'en', text: s.name_en || ''}),
+    el('div', {class: 'shead'}, el('h3', {text: s.title || `${s.short} · 风格 ${s.n}：${s.name_zh}`}), el('span', {class: 'en', text: s.name_en || ''}),
       el('span', {class: 'tag', text: s.id})),
     s.desc ? el('p', {class: 'sdesc', text: s.desc}) : null,
     el('div', {class: 'smeta'}, (s.palette || []).length ? el('span', {}, '配色 ', chips) : null,
@@ -428,7 +428,7 @@ function renderRank() {
   const body = $('#rankBody'); body.replaceChildren();
   rows.forEach((row, i) => {
     const s = styles.get(row.it.sid);
-    const tr = el('tr', {class: 'row'}, el('td', {text: String(i + 1)}), el('td', {text: `${s.short} · 风格${s.n}「${s.name_zh}」· ${LZH[row.it.layout]}`}),
+    const tr = el('tr', {class: 'row'}, el('td', {text: String(i + 1)}), el('td', {text: `${s.title || (s.short + ' · 风格' + s.n + '「' + s.name_zh + '」')} · ${LZH[row.it.layout]}`}),
       el('td', {class: 'g', text: String(row.t.good)}), el('td', {class: 'm', text: String(row.t.mid)}), el('td', {class: 'b', text: String(row.t.bad)}));
     tr.addEventListener('click', () => { setLayout('all'); $('#it-' + row.it.id).scrollIntoView({behavior: 'smooth', block: 'center'}); });
     body.append(tr);
@@ -521,7 +521,7 @@ async function showLightbox() {
   const it = items.get(lbId), s = styles.get(it.sid), tok = ++lbToken;
   lb.classList.remove('zoom'); lb.classList.toggle('tpl', lbMode === 'tpl');
   $('#lbMode').textContent = lbMode === 'tpl' ? '看放照片效果' : '看模板原图';
-  $('#lb .cap').textContent = `${s.short} · 风格 ${s.n}「${s.name_zh}」· ${LZH[it.layout]}（${lbMode === 'tpl' ? '模板原图，棋盘格处是透明的照片窗口' : '放上示例照片的效果，示例照片取自合影区效果图'}）· 点图片可放大`;
+  $('#lb .cap').textContent = `${s.title || (s.short + ' · 风格 ' + s.n + '「' + s.name_zh + '」')} · ${LZH[it.layout]}（${lbMode === 'tpl' ? '模板原图，棋盘格处是透明的照片窗口' : '放上示例照片的效果，示例照片取自合影区效果图'}）· 点图片可放大`;
   $('#lb .slots').textContent = '照片位置（1200×1800 像素画布）：' + it.slots.map(r => `${r.strip ? (r.strip === 'left' ? '左' : '右') : ''}${r.photo}: x=${r.x} y=${r.y} w=${r.w} h=${r.h}`).join('　');
   try {
     lbImg.src = await blobURL(lbMode === 'tpl' ? it.tp : it.p, 'image/webp');
