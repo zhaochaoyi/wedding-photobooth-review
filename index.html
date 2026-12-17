@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Photobooth 相框评选</title>
+<style>
+:root{
+  --bg:#f3f2ee; --card:#fffefb; --ink:#1f1f1c; --muted:#7c7972; --line:#e2dfd6; --soft:#f8f7f3;
+  --accent:#4a6634; --accent-soft:#e7eddf; --good:#3f7a4c; --mid:#a07a22; --bad:#a8463f; --pink:#c98f96;
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong",serif;
+  --sans:-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+/* lock screen */
+#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.lockcard{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:34px 26px 26px;box-shadow:0 10px 30px rgba(30,40,20,.08);text-align:center}
+.lockcard h1{font-family:var(--serif);font-weight:600;font-size:24px;margin:0 0 6px;letter-spacing:2px}
+.lockcard p{color:var(--muted);margin:0 0 22px;font-size:14px}
+.lockcard input[type=password]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px;outline:none}
+.lockcard input[type=password]:focus{border-color:var(--accent)}
+.lockcard label{display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0 18px;color:var(--muted);font-size:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.lockcard .btn{width:100%;font-size:16px}
+.err{color:var(--bad);min-height:20px;margin-top:12px;font-size:14px}
+
+/* app */
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 70px}
+header.top{padding:32px 0 10px;text-align:center}
+header.top h1{font-family:var(--serif);font-weight:600;font-size:29px;margin:0;letter-spacing:3px}
+header.top .sub{color:var(--muted);margin-top:7px;font-size:14px;letter-spacing:1px}
+.intro{max-width:800px;margin:12px auto 0;color:#55524b;font-size:15px;line-height:1.8;text-align:center}
+.bar{position:sticky;top:0;z-index:5;background:rgba(243,242,238,.95);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);margin:18px -16px 0;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar input{flex:0 1 170px;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:7px 11px;cursor:pointer;font-size:14px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.bar .status{color:var(--muted);font-size:13px;flex:1 1 140px;text-align:right}
+.bar .btn{padding:8px 13px;font-size:14px}
+.banner{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:#f6e2df;color:var(--bad);font-size:14px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 0}
+.jump a{font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);padding:5px 10px;border-radius:999px}
+.jump a:hover{border-color:var(--accent)}
+
+h2.model{font-family:var(--serif);font-weight:600;font-size:24px;margin:46px 0 2px;letter-spacing:1px;display:flex;align-items:baseline;gap:12px}
+h2.model small{font-family:var(--sans);font-weight:400;font-size:13px;color:var(--muted);letter-spacing:0}
+.style{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:0 4px 14px rgba(30,40,20,.04)}
+.shead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.shead h3{margin:0;font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:1px}
+.shead .en{color:var(--muted);font-size:14px;font-style:italic}
+.shead .tag{margin-left:auto;color:var(--muted);font-size:12px;font-family:ui-monospace,Menlo,monospace}
+.sdesc{margin:8px 0 0;color:#4d4a44;font-size:14.5px;line-height:1.75}
+.smeta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:8px;color:var(--muted);font-size:12.5px}
+.chips{display:inline-flex;gap:4px;vertical-align:middle}
+.chips i{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+.item{display:flex;flex-direction:column;gap:9px;min-width:0}
+.item .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600}
+.item .lab span{color:var(--muted);font-weight:400;font-size:12px}
+.thumb{display:block;border:0;padding:0;margin:0;background:#e9e7e1;cursor:zoom-in;width:100%;position:relative;border-radius:8px;overflow:hidden;aspect-ratio:2/3}
+.thumb img{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s}
+.thumb img.ok{opacity:1}
+.thumb.tpl, #lb.tpl .stage{background-color:#fff;background-image:linear-gradient(45deg,#d9d9d9 25%,transparent 25%),linear-gradient(-45deg,#d9d9d9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d9d9d9 75%),linear-gradient(-45deg,transparent 75%,#d9d9d9 75%);
+  background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+.thumb .spin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
+.rate{display:flex;gap:6px}
+.rate button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 0;cursor:pointer;font-size:14px;display:flex;gap:5px;justify-content:center;align-items:center}
+.rate button b{font-weight:600;font-variant-numeric:tabular-nums}
+.rate button[data-r=good][aria-pressed=true]{background:var(--good);border-color:var(--good);color:#fff}
+.rate button[data-r=mid][aria-pressed=true]{background:var(--mid);border-color:var(--mid);color:#fff}
+.rate button[data-r=bad][aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.rate button:disabled{opacity:.6}
+.cmts{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ul.cm{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto}
+ul.cm li{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.6}
+ul.cm .who{font-weight:600;margin-right:6px}
+ul.cm .when{color:var(--muted);font-size:12px}
+ul.cm .lt{margin-left:6px;padding:0 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11px}
+ul.cm .old{margin-left:6px;padding:0 6px;border-radius:999px;background:#ece9e1;color:var(--muted);font-size:11px}
+ul.cm .txt{white-space:pre-wrap;word-break:break-word;margin-top:2px}
+ul.cm li.empty{background:none;color:var(--muted);padding:0;font-size:13px}
+form.cf{display:flex;flex-direction:column;gap:8px}
+form.cf textarea{width:100%;min-height:70px;resize:vertical;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px}
+form.cf textarea:focus{outline:none;border-color:var(--accent)}
+form.cf .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+form.cf select{border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px 8px;font-size:13px}
+form.cf .btn{padding:8px 16px;font-size:14px;white-space:nowrap}
+body.only-g1 .item:not([data-l=g1]), body.only-g2 .item:not([data-l=g2]), body.only-g3 .item:not([data-l=g3]){display:none}
+body.only-g1 .trio, body.only-g2 .trio, body.only-g3 .trio{grid-template-columns:minmax(0,420px)}
+
+/* summary */
+details.sum{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+details.sum summary{cursor:pointer;padding:12px 0;font-weight:600}
+table.rank{width:100%;border-collapse:collapse;font-size:14px;margin:2px 0 12px}
+table.rank th,table.rank td{padding:7px 6px;border-top:1px solid var(--line);text-align:center;white-space:nowrap}
+table.rank th:nth-child(2),table.rank td:nth-child(2){text-align:left;white-space:normal}
+table.rank th{color:var(--muted);font-weight:500;border-top:0}
+table.rank tr.row{cursor:pointer}
+table.rank tr.row:hover td{background:#f6f5f0}
+.g{color:var(--good)} .m{color:var(--mid)} .b{color:var(--bad)}
+
+/* lightbox */
+#lb{position:fixed;inset:0;z-index:20;background:rgba(18,18,16,.93);display:flex;flex-direction:column}
+#lb .stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center}
+#lb.tpl .stage{background-color:#fff}
+#lb img{display:block;max-width:100%;max-height:100%;margin:auto;object-fit:contain;cursor:zoom-in}
+#lb.zoom .stage{align-items:flex-start;justify-content:flex-start}
+#lb.zoom img{max-width:none;max-height:none;cursor:zoom-out}
+#lb .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 12px;color:#eee;font-size:13px;background:#151513}
+#lb .tools .btn{padding:7px 12px;font-size:13px}
+#lb .tools .btn.ghost{color:#eee;border-color:#555}
+#lb .tools .cap{flex:1 1 100%;text-align:center;color:#cfcfc8}
+#lb .tools .slots{flex:1 1 100%;text-align:center;color:#9d9d94;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+#lb .x{position:fixed;top:10px;right:12px;z-index:21;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:24px;line-height:42px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f1f1c;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
+@media (max-width:760px){
+  header.top h1{font-size:23px}
+  .bar{position:static;gap:8px}.bar input{flex:1 1 100%}.bar .status{text-align:left}
+  .trio{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:76%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+  .trio .item{scroll-snap-align:start}
+  body.only-g1 .trio, body.only-g2 .trio, body.only-g3 .trio{grid-auto-columns:100%}
+  .cmts{grid-template-columns:1fr}
+  .style{padding:14px 12px}
+}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <form class="lockcard" id="lockForm" autocomplete="off">
+    <h1>Photobooth 相框评选</h1>
+    <p>请输入访问密码</p>
+    <input type="password" id="pw" placeholder="访问密码" autocomplete="current-password" required>
+    <label><input type="checkbox" id="remember" checked> 在这台设备上记住密码</label>
+    <button class="btn" id="unlockBtn" type="submit">进入</button>
+    <div class="err" id="lockErr" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <header class="top">
+      <h1 id="title"></h1>
+      <div class="sub" id="subtitle"></div>
+      <p class="intro" id="intro"></p>
+      <nav class="jump" id="jump"></nav>
+    </header>
+    <div class="bar">
+      <input id="nick" maxlength="30" placeholder="昵称（可选）">
+      <span class="seg" id="segView" title="看效果还是看模板">
+        <button type="button" data-v="preview" aria-pressed="true">放照片效果</button><button type="button" data-v="tpl" aria-pressed="false">模板原图</button>
+      </span>
+      <span class="seg" id="segLayout" title="只看某一种宫格">
+        <button type="button" data-l="all" aria-pressed="true">全部</button><button type="button" data-l="g1" aria-pressed="false">一宫格</button><button type="button" data-l="g2" aria-pressed="false">二宫格</button><button type="button" data-l="g3" aria-pressed="false">三宫格</button>
+      </span>
+      <span class="status" id="status">正在读取评分…</span>
+      <button class="btn ghost" id="refresh" type="button">刷新</button>
+      <button class="btn ghost" id="logout" type="button">退出</button>
+    </div>
+    <div class="banner" id="banner" hidden></div>
+    <details class="sum" id="sum">
+      <summary>评分汇总（点击展开，点某一行跳到那一款）</summary>
+      <table class="rank"><thead><tr><th>#</th><th>设计</th><th class="g">好</th><th class="m">中</th><th class="b">差</th></tr></thead>
+        <tbody id="rankBody"></tbody></table>
+    </details>
+    <div id="groups"></div>
+  </div>
+</div>
+
+<div id="lb" hidden>
+  <button class="x" type="button" aria-label="关闭">×</button>
+  <div class="stage"><img alt=""></div>
+  <div class="tools">
+    <div class="cap"></div>
+    <button class="btn ghost" type="button" id="lbPrev">‹ 上一张</button>
+    <button class="btn ghost" type="button" id="lbMode">看模板原图</button>
+    <button class="btn" type="button" id="lbDl">下载 PNG 原图</button>
+    <button class="btn ghost" type="button" id="lbNext">下一张 ›</button>
+    <div class="slots"></div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+(() => {
+'use strict';
+const SALT = '79q8wR2I2E0zTwplmvFiwQ==', ITER = 400000, MANIFEST = 'data/manifest.bin?v=5c7c2fac50';
+const API = 'https://api.github.com';
+const LS = {key: 'wpb.key', vid: 'wpb.vid', nick: 'wpb.nick', view: 'wpb.view'};
+const LABEL = {good: '好', mid: '中', bad: '差'};
+const LZH = {g1: '一宫格', g2: '二宫格', g3: '三宫格'};
+const enc = new TextEncoder(), dec = new TextDecoder();
+const $ = (s, el = document) => el.querySelector(s);
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = u8 => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+  del: k => { try { localStorage.removeItem(k); } catch (e) {} },
+};
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+  }
+  for (const c of kids) if (c != null) n.append(c);
+  return n;
+}
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+}
+
+/* ---------- crypto ---------- */
+async function deriveKey(pw) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64d(SALT), iterations: ITER, hash: 'SHA-256'},
+    base, {name: 'AES-GCM', length: 256}, true, ['decrypt']);
+}
+async function decrypt(key, buf) {
+  const u = new Uint8Array(buf);
+  return crypto.subtle.decrypt({name: 'AES-GCM', iv: u.slice(0, 12)}, key, u.slice(12));
+}
+async function fetchPlain(key, url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return decrypt(key, await r.arrayBuffer());
+}
+
+/* ---------- state ---------- */
+let KEY = null, M = null, records = [], VID = store.get(LS.vid);
+if (!VID) { VID = (crypto.randomUUID ? crypto.randomUUID() : b64e(crypto.getRandomValues(new Uint8Array(12)))); store.set(LS.vid, VID); }
+let VIEW = store.get(LS.view) === 'tpl' ? 'tpl' : 'preview';
+const styles = new Map(), byIssue = new Map(), items = new Map(), cards = new Map(), pending = new Set();
+const order = [];   // item ids in page order (for lightbox prev/next)
+
+/* ---------- lock ---------- */
+async function openWith(key) {
+  const m = JSON.parse(dec.decode(await fetchPlain(key, MANIFEST)));
+  KEY = key; M = m; start();
+}
+$('#lockForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('#pw').value; if (!pw) return;
+  const btn = $('#unlockBtn'); btn.disabled = true; btn.textContent = '正在解锁…'; $('#lockErr').textContent = '';
+  try {
+    const key = await deriveKey(pw);
+    await openWith(key);
+    if ($('#remember').checked) store.set(LS.key, b64e(new Uint8Array(await crypto.subtle.exportKey('raw', key))));
+  } catch (err) {
+    $('#lockErr').textContent = (err && err.name === 'OperationError') ? '密码不对，请再试一次' : '打开失败：' + (err.message || err);
+    btn.disabled = false; btn.textContent = '进入';
+  }
+});
+$('#logout').addEventListener('click', () => { store.del(LS.key); location.reload(); });
+
+(async () => {
+  if (!window.crypto || !crypto.subtle) { $('#lockErr').textContent = '这个浏览器不支持解密，请换用新版浏览器打开'; return; }
+  const raw = store.get(LS.key);
+  if (raw) {
+    try { await openWith(await crypto.subtle.importKey('raw', b64d(raw), 'AES-GCM', true, ['decrypt'])); return; }
+    catch (e) { store.del(LS.key); }
+  }
+  $('#pw').focus();
+})();
+
+/* ---------- GitHub storage (one issue per style; ratings carry the layout) ---------- */
+function gh(path, opts) {
+  opts = opts || {};
+  const headers = {'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + M.token, 'X-GitHub-Api-Version': '2022-11-28'};
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  return fetch(API + path, {method: opts.method || 'GET', body: opts.body, headers, cache: 'no-store'});
+}
+const MARK = /<!-- wpb:([A-Za-z0-9+\/=]+) -->\s*$/;
+function parse(c) {
+  const num = Number(String(c.issue_url || '').split('/').pop());
+  const sid = byIssue.get(num); if (!sid) return null;
+  const base = {id: c.id, sid, at: c.created_at};
+  const m = MARK.exec(c.body || '');
+  if (m) {
+    try {
+      const d = JSON.parse(dec.decode(b64d(m[1])));
+      const n = String(d.n || '').slice(0, 30), vid = String(d.vid || ''), l = ['g1', 'g2', 'g3'].includes(d.l) ? d.l : '';
+      if (d.t === 'r' && l && ['good', 'mid', 'bad', 'none'].includes(d.r)) return Object.assign(base, {t: 'r', r: d.r, l, n, vid});
+      if (d.t === 'c' && d.x) return Object.assign(base, {t: 'c', x: String(d.x).slice(0, 2000), l, n, vid});
+    } catch (e) {}
+    return null;
+  }
+  return Object.assign(base, {t: 'c', x: String(c.body || '').slice(0, 2000), l: '', n: (c.user && c.user.login) || 'GitHub', vid: ''});
+}
+async function loadAll() {
+  const out = [];
+  for (let page = 1; page <= 40; page++) {
+    const r = await gh(`/repos/${M.repo}/issues/comments?per_page=100&page=${page}&sort=created&direction=asc`);
+    if (!r.ok) { const e = new Error('api'); e.status = r.status; throw e; }
+    const arr = await r.json();
+    for (const c of arr) { const rec = parse(c); if (rec) out.push(rec); }
+    if (arr.length < 100) break;
+  }
+  return out;
+}
+async function save(sid, payload, readable) {
+  const body = readable.replace(/@/g, '＠') + '\n\n<!-- wpb:' + b64e(enc.encode(JSON.stringify(payload))) + ' -->';
+  const r = await gh(`/repos/${M.repo}/issues/${styles.get(sid).issue}/comments`, {method: 'POST', body: JSON.stringify({body})});
+  if (!r.ok) { const e = new Error('api'); e.status = r.status; throw e; }
+  return parse(await r.json());
+}
+function apiMessage(err) {
+  if (err && err.status === 401) return '评论服务的令牌已失效，请告诉新人更新一下';
+  if (err && err.status === 403) return 'GitHub 暂时拒绝了请求（可能太频繁），请稍后再试';
+  if (err && err.status) return 'GitHub 返回错误 ' + err.status + '，请稍后再试';
+  return '连不上 GitHub，请检查网络后点「刷新」';
+}
+
+/* ---------- derived data ---------- */
+function tally(iid) {
+  const it = items.get(iid), latest = new Map();
+  for (const r of records) if (r.sid === it.sid && r.t === 'r' && r.l === it.layout) latest.set(r.vid || ('#' + r.id), r.r);
+  const c = {good: 0, mid: 0, bad: 0};
+  for (const v of latest.values()) if (v in c) c[v]++;
+  return {c, mine: latest.get(VID) || 'none'};
+}
+const comments = sid => records.filter(r => r.sid === sid && r.t === 'c');
+function fmt(ts) {
+  const d = new Date(ts), p = n => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/* ---------- rendering ---------- */
+function start() {
+  $('#lock').hidden = true; $('#app').hidden = false;
+  document.title = M.title;
+  $('#title').textContent = M.title; $('#subtitle').textContent = M.subtitle || ''; $('#intro').textContent = M.intro || '';
+  const nick = $('#nick'); nick.value = store.get(LS.nick) || '';
+  nick.addEventListener('input', () => store.set(LS.nick, nick.value.trim()));
+  const root = $('#groups'), jump = $('#jump');
+  for (const g of M.groups) {
+    const h = el('h2', {class: 'model', id: 'm-' + g.key}, g.label, el('small', {text: g.note || ''}));
+    root.append(h);
+    jump.append(el('a', {href: '#m-' + g.key, text: g.label}));
+    for (const s of g.styles) {
+      s.group = g.label; s.short = g.short; styles.set(s.id, s); byIssue.set(s.issue, s.id);
+      root.append(buildStyle(s));
+    }
+  }
+  setView(VIEW);
+  for (const b of $('#segView').querySelectorAll('button')) b.addEventListener('click', () => setView(b.dataset.v));
+  for (const b of $('#segLayout').querySelectorAll('button')) b.addEventListener('click', () => setLayout(b.dataset.l));
+  lazyImages();
+  $('#refresh').addEventListener('click', () => refresh(true));
+  refresh(false);
+  setInterval(() => { if (document.visibilityState === 'visible') refresh(false); }, 120000);
+}
+function buildStyle(s) {
+  const chips = el('span', {class: 'chips'});
+  for (const c of (s.palette || []).slice(0, 7)) { const i = el('i', {title: c}); i.style.background = c; chips.append(i); }
+  const box = el('section', {class: 'style', id: 'st-' + s.id},
+    el('div', {class: 'shead'}, el('h3', {text: `${s.short} · 风格 ${s.n}：${s.name_zh}`}), el('span', {class: 'en', text: s.name_en || ''}),
+      el('span', {class: 'tag', text: s.id})),
+    s.desc ? el('p', {class: 'sdesc', text: s.desc}) : null,
+    el('div', {class: 'smeta'}, (s.palette || []).length ? el('span', {}, '配色 ', chips) : null,
+      (s.fonts || []).length ? el('span', {text: '字体：' + s.fonts.join(' / ')}) : null,
+      s.notes ? el('span', {text: s.notes}) : null));
+  const trio = el('div', {class: 'trio'});
+  for (const it of s.items) {
+    it.sid = s.id; it.id = `${s.id}_${it.layout}`; items.set(it.id, it); order.push(it.id);
+    trio.append(buildItem(s, it));
+  }
+  box.append(trio);
+  const list = el('ul', {class: 'cm'});
+  const ta = el('textarea', {maxlength: '1000', placeholder: '对这一款的意见（可以指明是哪一格）…'});
+  const sel = el('select', {}, el('option', {value: '', text: '整体'}), el('option', {value: 'g1', text: '一宫格'}),
+    el('option', {value: 'g2', text: '二宫格'}), el('option', {value: 'g3', text: '三宫格'}));
+  const send = el('button', {class: 'btn', type: 'submit', text: '发表评论'});
+  const form = el('form', {class: 'cf'}, ta, el('div', {class: 'row'}, sel, send));
+  form.addEventListener('submit', e => { e.preventDefault(); comment(s.id, ta, sel, send); });
+  box.append(el('div', {class: 'cmts'}, list, form));
+  s._list = list;
+  return box;
+}
+function buildItem(s, it) {
+  const img = el('img', {alt: `${s.name_zh} · ${LZH[it.layout]}`, loading: 'lazy'});
+  const thumb = el('button', {class: 'thumb', type: 'button', 'aria-label': '查看大图'}, el('span', {class: 'spin', text: '正在解密图片…'}), img);
+  thumb.addEventListener('click', () => openLightbox(it.id));
+  const rate = el('div', {class: 'rate'});
+  const btns = {};
+  for (const r of ['good', 'mid', 'bad']) {
+    const b = el('button', {type: 'button', 'data-r': r, 'aria-pressed': 'false'}, LABEL[r], el('b', {text: '0'}));
+    b.addEventListener('click', () => vote(it.id, r));
+    btns[r] = b; rate.append(b);
+  }
+  const box = el('div', {class: 'item', 'data-l': it.layout, id: 'it-' + it.id},
+    el('div', {class: 'lab'}, LZH[it.layout], el('span', {text: `${it.slots.length} 张照片`})), thumb, rate);
+  cards.set(it.id, {box, img, btns, thumb, loaded: null});
+  return box;
+}
+function renderItem(iid) {
+  const c = cards.get(iid), t = tally(iid);
+  for (const r of ['good', 'mid', 'bad']) {
+    c.btns[r].querySelector('b').textContent = t.c[r];
+    c.btns[r].setAttribute('aria-pressed', String(t.mine === r));
+    c.btns[r].disabled = pending.has(iid + ':r');
+  }
+}
+function renderComments(sid) {
+  const s = styles.get(sid), cs = comments(sid);
+  s._list.replaceChildren();
+  if (!cs.length) s._list.append(el('li', {class: 'empty', text: '还没有评论'}));
+  for (const r of cs) {
+    const old = s.updated && r.at < s.updated ? el('span', {class: 'old', text: '旧版', title: '这条评论写于图片更新之前'}) : null;
+    s._list.append(el('li', {}, el('span', {class: 'who', text: r.n || '匿名'}), el('span', {class: 'when', text: fmt(r.at)}),
+      r.l ? el('span', {class: 'lt', text: LZH[r.l]}) : null, old, el('div', {class: 'txt', text: r.x})));
+  }
+}
+function renderRank() {
+  const rows = [...items.values()].map(it => { const t = tally(it.id).c; return {it, t, s: t.good - t.bad}; });
+  rows.sort((a, b) => b.s - a.s || b.t.good - a.t.good || b.t.mid - a.t.mid);
+  const body = $('#rankBody'); body.replaceChildren();
+  rows.forEach((row, i) => {
+    const s = styles.get(row.it.sid);
+    const tr = el('tr', {class: 'row'}, el('td', {text: String(i + 1)}), el('td', {text: `${s.short} · 风格${s.n}「${s.name_zh}」· ${LZH[row.it.layout]}`}),
+      el('td', {class: 'g', text: String(row.t.good)}), el('td', {class: 'm', text: String(row.t.mid)}), el('td', {class: 'b', text: String(row.t.bad)}));
+    tr.addEventListener('click', () => { setLayout('all'); $('#it-' + row.it.id).scrollIntoView({behavior: 'smooth', block: 'center'}); });
+    body.append(tr);
+  });
+}
+function renderAll() { for (const id of items.keys()) renderItem(id); for (const sid of styles.keys()) renderComments(sid); renderRank(); }
+
+function setView(v) {
+  VIEW = v; store.set(LS.view, v);
+  for (const b of $('#segView').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === v));
+  for (const [id, c] of cards) { c.thumb.classList.toggle('tpl', v === 'tpl'); if (c.loaded) loadThumb(id); }
+}
+function setLayout(l) {
+  document.body.classList.remove('only-g1', 'only-g2', 'only-g3');
+  if (l !== 'all') document.body.classList.add('only-' + l);
+  for (const b of $('#segLayout').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.l === l));
+}
+
+let refreshing = false;
+async function refresh(manual) {
+  if (refreshing) return; refreshing = true;
+  $('#status').textContent = '正在同步…';
+  try {
+    const fresh = await loadAll();
+    const local = records.filter(r => r.local && !fresh.some(f => f.id === r.id));
+    records = fresh.concat(local);
+    $('#banner').hidden = true;
+    const n = records.filter(r => r.t === 'c').length, now = new Date();
+    $('#status').textContent = `共 ${n} 条评论 · ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 已同步`;
+    if (manual) toast('已刷新');
+  } catch (err) {
+    $('#banner').textContent = apiMessage(err); $('#banner').hidden = false; $('#status').textContent = '同步失败';
+  } finally { refreshing = false; renderAll(); }
+}
+
+async function vote(iid, r) {
+  const key = iid + ':r'; if (pending.has(key)) return;
+  const it = items.get(iid), s = styles.get(it.sid);
+  const next = tally(iid).mine === r ? 'none' : r;
+  const nick = $('#nick').value.trim().slice(0, 30);
+  const temp = {id: 'tmp' + Date.now(), sid: it.sid, t: 'r', r: next, l: it.layout, vid: VID, n: nick, at: new Date().toISOString(), local: true};
+  records.push(temp); pending.add(key); renderItem(iid); renderRank();
+  try {
+    const saved = await save(it.sid, {v: 1, t: 'r', r: next, l: it.layout, vid: VID, n: nick},
+      next === 'none' ? `取消评分 · ${LZH[it.layout]}（${nick || '匿名'}）` : `评分：**${LABEL[next]}** · ${LZH[it.layout]}（${nick || '匿名'}）`);
+    records[records.indexOf(temp)] = Object.assign(saved, {local: true});
+    toast(next === 'none' ? '已取消评分' : `「${s.name_zh}」${LZH[it.layout]}：已评「${LABEL[next]}」`);
+  } catch (err) {
+    records.splice(records.indexOf(temp), 1); toast('评分没保存上：' + apiMessage(err));
+  } finally { pending.delete(key); renderItem(iid); renderRank(); }
+}
+async function comment(sid, ta, sel, btn) {
+  const x = ta.value.trim(); if (!x) { ta.focus(); return; }
+  const nick = $('#nick').value.trim().slice(0, 30), l = sel.value;
+  btn.disabled = true; btn.textContent = '发送中…';
+  try {
+    const saved = await save(sid, {v: 1, t: 'c', x, l, vid: VID, n: nick}, `**${nick || '匿名'}**${l ? '（' + LZH[l] + '）' : ''}：\n\n${x}`);
+    records.push(Object.assign(saved, {local: true})); ta.value = ''; toast('评论已发表');
+  } catch (err) { toast('评论没发出去：' + apiMessage(err)); }
+  finally { btn.disabled = false; btn.textContent = '发表评论'; renderComments(sid); }
+}
+
+/* ---------- images ---------- */
+const urls = new Map();
+function blobURL(path, type) {
+  if (!urls.has(path)) urls.set(path, fetchPlain(KEY, path).then(b => URL.createObjectURL(new Blob([b], {type}))));
+  return urls.get(path);
+}
+async function loadThumb(id) {
+  const c = cards.get(id), it = items.get(id);
+  const spin = c.thumb.querySelector('.spin');
+  const want = VIEW === 'tpl' ? it.tp : it.p;
+  c.loaded = want;
+  try {
+    const u = await blobURL(want, 'image/webp');
+    if (c.loaded !== want) return;
+    c.img.onload = () => { c.img.classList.add('ok'); if (spin) spin.remove(); };
+    c.img.src = u;
+  } catch (e) { if (spin) spin.textContent = '图片加载失败，请刷新页面'; }
+}
+function lazyImages() {
+  if (!('IntersectionObserver' in window)) { for (const id of items.keys()) loadThumb(id); return; }
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); loadThumb(e.target.dataset.id); } },
+    {rootMargin: '900px 300px'});
+  for (const [id, c] of cards) { c.box.dataset.id = id; io.observe(c.box); }
+}
+const lb = $('#lb'), lbImg = $('#lb img');
+let lbId = null, lbMode = 'preview', lbToken = 0;
+async function showLightbox() {
+  const it = items.get(lbId), s = styles.get(it.sid), tok = ++lbToken;
+  lb.classList.remove('zoom'); lb.classList.toggle('tpl', lbMode === 'tpl');
+  $('#lbMode').textContent = lbMode === 'tpl' ? '看放照片效果' : '看模板原图';
+  $('#lb .cap').textContent = `${s.short} · 风格 ${s.n}「${s.name_zh}」· ${LZH[it.layout]}（${lbMode === 'tpl' ? '模板原图，棋盘格处是透明的照片窗口' : '放上示例照片的效果，示例照片取自合影区效果图'}）· 点图片可放大`;
+  $('#lb .slots').textContent = '照片位置（1200×1800 像素画布）：' + it.slots.map(r => `${r.strip ? (r.strip === 'left' ? '左' : '右') : ''}${r.photo}: x=${r.x} y=${r.y} w=${r.w} h=${r.h}`).join('　');
+  try {
+    lbImg.src = await blobURL(lbMode === 'tpl' ? it.tp : it.p, 'image/webp');
+    const full = await blobURL(lbMode === 'tpl' ? it.tf : it.f, 'image/webp');
+    if (tok === lbToken && !lb.hidden) lbImg.src = full;
+  } catch (e) { toast('大图加载失败'); }
+}
+function openLightbox(id) { lbId = id; lbMode = VIEW; lb.hidden = false; document.body.style.overflow = 'hidden'; showLightbox(); }
+function closeLightbox() { lb.hidden = true; document.body.style.overflow = ''; }
+function step(d) { const vis = order.filter(id => getComputedStyle(cards.get(id).box).display !== 'none'); const i = vis.indexOf(lbId); lbId = vis[(i + d + vis.length) % vis.length]; showLightbox(); }
+lbImg.addEventListener('click', e => { e.stopPropagation(); lb.classList.toggle('zoom'); });
+$('#lb .stage').addEventListener('click', e => { if (e.target === e.currentTarget) closeLightbox(); });
+$('#lb .x').addEventListener('click', e => { e.stopPropagation(); closeLightbox(); });
+$('#lbMode').addEventListener('click', () => { lbMode = lbMode === 'tpl' ? 'preview' : 'tpl'; showLightbox(); });
+$('#lbPrev').addEventListener('click', () => step(-1));
+$('#lbNext').addEventListener('click', () => step(1));
+$('#lbDl').addEventListener('click', async () => {
+  const it = items.get(lbId), btn = $('#lbDl'); btn.disabled = true; btn.textContent = '正在准备…';
+  try {
+    const u = await blobURL(it.o, 'image/png');
+    const a = el('a', {href: u, download: `${it.id}.png`}); document.body.append(a); a.click(); a.remove();
+  } catch (e) { toast('下载失败，请重试'); }
+  finally { btn.disabled = false; btn.textContent = '下载 PNG 原图'; }
+});
+document.addEventListener('keydown', e => {
+  if (lb.hidden) return;
+  if (e.key === 'Escape') closeLightbox(); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
+});
+})();
+</script>
+</body>
+</html>
